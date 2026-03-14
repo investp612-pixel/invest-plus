@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+  <title>Mining – InvestPlus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #a855f7;
+      --bg: #0f172a;
+      --bg-light: #f8fafc;
+      --text: #e2e8f0;
+      --text-dark: #1e293b;
+      --card: #1e293b;
+      --card-light: #ffffff;
+      --border: rgba(99,102,241,0.18);
+    }
+    body.light {
+      --bg: var(--bg-light);
+      --text: var(--text-dark);
+      --card: var(--card-light);
+      --border: rgba(99,102,241,0.12);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.4s, color 0.4s;
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(15,23,42,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    body.light header { background: rgba(248,250,252,0.92); }
+    .logo {
+      font-size: clamp(1.5rem, 5vw, 1.9rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      transition: color 0.3s;
+    }
+    body.light .nav-links a { color: var(--text-dark); }
+    .nav-links a:hover { color: var(--primary); }
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: rgba(30,41,59,0.5);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      backdrop-filter: blur(8px);
+    }
+    body.light .user-bar { background: rgba(226,232,240,0.5); }
+    .user-name { font-weight: 600; }
+    .balance {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+    body.light .balance { color: var(--primary); background: none; -webkit-text-fill-color: initial; }
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: inherit;
+    }
+    main {
+      margin-top: 80px;
+      padding: 2rem 5%;
+    }
+    section { padding: clamp(5rem, 10vw, 7rem) 5%; }
+    h2 { text-align: center; font-size: clamp(2.2rem, 5vw, 3rem); margin-bottom: 3.5rem; }
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .plan-card {
+      background: var(--card);
+      padding: 2.5rem;
+      border-radius: 20px;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: all 0.35s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .plan-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 45px rgba(99,102,241,0.28);
+      border-color: var(--primary);
+    }
+    .plan-card h3 { font-size: clamp(1.8rem, 4vw, 2.2rem); margin-bottom: 1.2rem; }
+    .price { font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 800; color: var(--primary); margin-bottom: 1.5rem; }
+    ul { list-style: none; margin-bottom: 2rem; }
+    li { font-size: clamp(1rem, 3vw, 1.2rem); margin-bottom: 0.8rem; }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: clamp(1rem, 3vw, 1.2rem) clamp(2rem, 5vw, 2.5rem);
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: clamp(1.1rem, 3vw, 1.3rem);
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(99,102,241,0.28);
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 35px rgba(99,102,241,0.38);
+      background: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">InvestPlus</div>
+    <nav class="nav-links">
+      <a href="home.html">Dashboard</a>
+      <a href="mining.html" class="active">Mining</a>
+      <a href="invest.html">Investments</a>
+      <a href="wallet.html">Wallet</a>
+      <a href="settings.html">Settings</a>
+      <a href="login.html">Logout</a>
+    </nav>
+    <div class="user-bar">
+      <span class="user-name" id="userName">Iyabo</span>
+      <span class="balance" id="balance">$0.00</span>
+      <button class="theme-toggle"><i class="fas fa-moon"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="plans">
+      <h2>Choose Your Mining Plan</h2>
+      <div class="plans-grid">
+        <div class="plan-card" id="plan-sonic">
+          <h3>SONIC</h3>
+          <div class="price">$50</div>
+          <ul>
+            <li><strong>ROI:</strong> 5%</li>
+            <li><strong>Min Deposit:</strong> $50</li>
+            <li><strong>Max Deposit:</strong> $499</li>
+            <li><strong>Duration:</strong> 15 hours</li>
+            <li><strong>Miner:</strong> Yes</li>
+          </ul>
+          <button class="btn purchase-btn" data-plan="SONIC" data-min="50" data-max="499" data-roi="5" data-duration="15">Purchase Now</button>
+        </div>
+
+        <div class="plan-card" id="plan-ultra">
+          <h3>ULTRA</h3>
+          <div class="price">$500</div>
+          <ul>
+            <li><strong>ROI:</strong> 10%</li>
+            <li><strong>Min Deposit:</strong> $1,000</li>
+            <li><strong>Max Deposit:</strong> $4,999</li>
+            <li><strong>Duration:</strong> 24 hours</li>
+            <li><strong>Miner:</strong> Yes</li>
+          </ul>
+          <button class="btn purchase-btn" data-plan="ULTRA" data-min="1000" data-max="4999" data-roi="10" data-duration="24">Purchase Now</button>
+        </div>
+
+        <div class="plan-card" id="plan-deluxe-promo">
+          <h3>DELUXE PROMO</h3>
+          <div class="price">$5,000</div>
+          <ul>
+            <li><strong>ROI:</strong> 9%</li>
+            <li><strong>Min Deposit:</strong> $5,000</li>
+            <li><strong>Max Deposit:</strong> $14,999</li>
+            <li><strong>Duration:</strong> 5 hours</li>
+            <li><strong>Miner:</strong> Yes</li>
+          </ul>
+          <button class="btn purchase-btn" data-plan="DELUXE PROMO" data-min="5000" data-max="14999" data-roi="9" data-duration="5">Purchase Now</button>
+        </div>
+
+        <div class="plan-card" id="plan-supreme-deluxe">
+          <h3>SUPREME DELUXE</h3>
+          <div class="price">$15,000</div>
+          <ul>
+            <li><strong>ROI:</strong> 25%</li>
+            <li><strong>Min Deposit:</strong> $15,000</li>
+            <li><strong>Max Deposit:</strong> $999,999</li>
+            <li><strong>Duration:</strong> 72 hours</li>
+            <li><strong>Miner:</strong> Yes</li>
+          </ul>
+          <button class="btn purchase-btn" data-plan="SUPREME DELUXE" data-min="15000" data-max="Infinity" data-roi="25" data-duration="72">Purchase Now</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────────
+    //   SHARED AUTH + BALANCE HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+
+    function getCurrentUser() {
+      const email = localStorage.getItem('currentUserEmail');
+      if (!email) {
+        window.location.replace('login.html');
+        return null;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.email === email);
+      if (!user) {
+        localStorage.removeItem('currentUserEmail');
+        window.location.replace('login.html');
+        return null;
+      }
+
+      return {
+        user,
+        users,
+        userIndex: users.findIndex(u => u.email === email)
+      };
+    }
+
+    function getBalance() {
+      const data = getCurrentUser();
+      return data ? parseFloat(data.user.balance || '0.00') : 0;
+    }
+
+    function syncSuccessfulDeposits() {
+      const data = getCurrentUser();
+      if (!data) return;
+
+      let { user, users, userIndex } = data;
+      let balance = parseFloat(user.balance || '0.00');
+      let transactions = user.transactions || [];
+
+      const depositRequests = JSON.parse(localStorage.getItem('investplus_deposit_requests') || '[]');
+      const successful = depositRequests.filter(tx => tx.status === 'Success');
+
+      successful.forEach(tx => {
+        const amountNum = parseFloat(tx.amount);
+        const alreadyProcessed = transactions.some(t =>
+          t.type === 'deposit' &&
+          t.amount === amountNum &&
+          t.timestamp === tx.timestamp &&
+          t.description?.includes(tx.method)
+        );
+
+        if (!alreadyProcessed) {
+          transactions.push({
+            type: 'deposit',
+            description: `Deposit via ${tx.method}`,
+            amount: amountNum,
+            timestamp: tx.timestamp
+          });
+          balance += amountNum;
+        }
+      });
+
+      user.balance = balance.toFixed(2);
+      user.transactions = transactions;
+      users[userIndex] = user;
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   PAGE INITIALIZATION
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = getCurrentUser();
+      if (!data) return;
+
+      const { user } = data;
+
+      // Sync deposits so balance is current
+      syncSuccessfulDeposits();
+
+      // Update header display
+      document.getElementById('userName').textContent = user.name || 'Iyabo';
+      document.getElementById('balance').textContent = `$${getBalance().toFixed(2)}`;
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   THEME TOGGLE
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const toggle = document.querySelector('.theme-toggle');
+    const icon = toggle.querySelector('i');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      icon.classList.toggle('fa-moon');
+      icon.classList.toggle('fa-sun');
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   PURCHASE BUTTONS → redirect to invest.html with plan data
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.querySelectorAll('.purchase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const plan     = btn.dataset.plan;
+        const min      = parseFloat(btn.dataset.min);
+        const max      = btn.dataset.max === 'Infinity' ? Infinity : parseFloat(btn.dataset.max);
+        const roi      = parseFloat(btn.dataset.roi);
+        const duration = parseFloat(btn.dataset.duration);
+
+        // Store selected plan
+        localStorage.setItem('selectedPlan', JSON.stringify({
+          plan,
+          min,
+          max,
+          roi,
+          duration
+        }));
+
+        // Redirect to investment confirmation page
+        window.location.href = 'invest.html';
+      });
+    });
+  </script>
+</body>
+</html>

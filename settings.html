@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+  <title>Settings – InvestPlus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #a855f7;
+      --bg: #0f172a;
+      --bg-light: #f8fafc;
+      --text: #e2e8f0;
+      --text-dark: #1e293b;
+      --card: #1e293b;
+      --card-light: #ffffff;
+      --border: rgba(99,102,241,0.18);
+      --success: #22c55e;
+      --warning: #eab308;
+      --danger: #ef4444;
+      --info: #3b82f6;
+    }
+
+    body.light {
+      --bg: var(--bg-light);
+      --text: var(--text-dark);
+      --card: var(--card-light);
+      --border: rgba(99,102,241,0.12);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15,23,42,0.92);
+      backdrop-filter: blur(12px);
+      padding: clamp(0.8rem, 3vw, 1rem) 5%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.light header { background: rgba(248,250,252,0.92); }
+
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: clamp(1.4rem, 6vw, 1.8rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: clamp(1rem, 4vw, 2rem);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: clamp(0.9rem, 3.5vw, 1rem);
+      transition: color 0.3s;
+      cursor: pointer;
+    }
+
+    body.light .nav-links a { color: var(--text-dark); }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.8rem, 3vw, 1.2rem);
+      background: rgba(30,41,59,0.5);
+      padding: clamp(0.5rem, 2vw, 0.7rem) clamp(0.9rem, 3vw, 1.2rem);
+      border-radius: 50px;
+      backdrop-filter: blur(8px);
+      font-size: clamp(0.9rem, 3.5vw, 1rem);
+    }
+
+    body.light .user-bar { background: rgba(226,232,240,0.5); }
+
+    .user-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .balance {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    body.light .balance {
+      color: var(--primary);
+      background: none;
+      -webkit-text-fill-color: initial;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: clamp(1.3rem, 5vw, 1.5rem);
+      cursor: pointer;
+      color: inherit;
+    }
+
+    main {
+      margin-top: clamp(90px, 12vw, 110px);
+      padding: clamp(1.5rem, 5vw, 2.5rem) 5%;
+    }
+
+    .section {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: clamp(1.2rem, 4vw, 2rem);
+    }
+
+    .settings-card {
+      background: var(--card);
+      padding: clamp(1.4rem, 4vw, 2rem);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+    }
+
+    .settings-card h3 {
+      font-size: clamp(1.3rem, 4.5vw, 1.6rem);
+      margin-bottom: 1.2rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .form-label {
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+      display: block;
+      color: #94a3b8;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(30,41,59,0.6);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    body.light .form-control {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: var(--text-dark);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 2px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn {
+      padding: clamp(0.8rem, 3vw, 1rem) clamp(1.2rem, 4vw, 1.8rem);
+      font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+      min-width: 140px;
+    }
+
+    footer {
+      text-align: center;
+      padding: clamp(2rem, 6vw, 3rem) 5%;
+      opacity: 0.7;
+      font-size: clamp(0.85rem, 3vw, 0.95rem);
+    }
+
+    @media (max-width: 576px) {
+      .settings-grid { grid-template-columns: 1fr; }
+      .btn { width: 100%; min-width: unset; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="logo">InvestPlus</div>
+
+      <nav class="nav-links">
+        <a href="home.html">Dashboard</a>
+        <a href="mining.html">Mining</a>
+        <a href="invest.html">Investments</a>
+        <a href="wallet.html">Wallet</a>
+        <a href="settings.html" class="active">Settings</a>
+        <a href="login.html">Logout</a>
+      </nav>
+
+      <div class="user-bar">
+        <span class="user-name" id="userName">Loading...</span>
+        <span class="balance" id="balance">$0.00</span>
+        <button class="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Settings Section -->
+    <section id="settings" class="section active">
+      <h2 style="text-align: center; font-size: clamp(1.8rem, 7vw, 2.5rem); margin-bottom: 2.5rem;">
+        Account Settings
+      </h2>
+
+      <div class="settings-grid">
+        <!-- Profile Card -->
+        <div class="settings-card">
+          <h3><i class="fas fa-user-circle"></i> Profile</h3>
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" id="settingsUsername" class="form-control" placeholder="Your username" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" id="settingsEmail" class="form-control" readonly />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="settingsPhone" class="form-control" placeholder="+234 ..." />
+          </div>
+          <button id="saveProfileBtn" class="btn btn-primary w-100">Save Profile</button>
+        </div>
+
+        <!-- Security Card -->
+        <div class="settings-card">
+          <h3><i class="fas fa-shield-alt"></i> Security</h3>
+          <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <input type="password" id="currentPassword" class="form-control" placeholder="••••••••" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <input type="password" id="newPassword" class="form-control" placeholder="New password (min 8 chars)" />
+          </div>
+          <button id="updatePasswordBtn" class="btn btn-primary w-100">Update Password</button>
+        </div>
+
+        <!-- Notifications Card (demo) -->
+        <div class="settings-card">
+          <h3><i class="fas fa-bell"></i> Notifications</h3>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+            <label class="form-check-label" for="emailNotif">Email Notifications</label>
+          </div>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="pushNotif" checked>
+            <label class="form-check-label" for="pushNotif">Push Notifications</label>
+          </div>
+          <button class="btn btn-primary w-100">Save Notification Settings</button>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-card border-danger">
+          <h3><i class="fas fa-exclamation-triangle"></i> Danger Zone</h3>
+          <p class="text-danger mb-3">These actions cannot be undone easily.</p>
+          <button class="btn btn-danger-outline mb-2 w-100">Log out from all devices</button>
+          <button class="btn btn-danger w-100">Delete Account (Permanent)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Username Prompt Modal (shown if no username set) -->
+  <div id="usernameModal" class="modal" style="display:none;">
+    <div class="modal-content" style="background:var(--card); padding:2rem; border-radius:16px; max-width:400px; width:90%;">
+      <span class="close-btn" style="float:right; cursor:pointer; font-size:1.8rem;">×</span>
+      <h2>Set Your Username</h2>
+      <p>Please set a username for your account.</p>
+      <form id="usernameForm">
+        <div class="mb-4">
+          <input type="text" id="newUsername" class="form-control" placeholder="Enter username" required />
+        </div>
+        <button type="submit" class="btn w-100">Save Username</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 InvestPlus. All rights reserved. | Contact: +234 807 718 3526</p>
+  </footer>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────────
+    //   SHARED AUTH + BALANCE HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+
+    function getCurrentUser() {
+      const email = localStorage.getItem('currentUserEmail');
+      if (!email) {
+        window.location.replace('login.html');
+        return null;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.email === email);
+      if (!user) {
+        localStorage.removeItem('currentUserEmail');
+        window.location.replace('login.html');
+        return null;
+      }
+
+      return {
+        user,
+        users,
+        userIndex: users.findIndex(u => u.email === email)
+      };
+    }
+
+    function getBalance() {
+      const data = getCurrentUser();
+      return data ? parseFloat(data.user.balance || '0.00') : 0;
+    }
+
+    function updateUserBalance(newBalance) {
+      const data = getCurrentUser();
+      if (!data) return;
+      data.user.balance = Number(newBalance).toFixed(2);
+      data.users[data.userIndex] = data.user;
+      localStorage.setItem('users', JSON.stringify(data.users));
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   PAGE INITIALIZATION
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = getCurrentUser();
+      if (!data) return;
+
+      const { user, users, userIndex } = data;
+
+      // Update displayed values
+      document.getElementById('userName').textContent = user.name || 'Iyabo';
+      document.getElementById('balance').textContent = `$${getBalance().toFixed(2)}`;
+
+      // Pre-fill settings fields
+      document.getElementById('settingsUsername').value = user.name || '';
+      document.getElementById('settingsEmail').value = user.email || '';
+      document.getElementById('settingsPhone').value = user.phone || '';
+
+      // Show username modal if not set
+      const usernameModal = document.getElementById('usernameModal');
+      if (!user.name) {
+        usernameModal.style.display = 'flex';
+      }
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   THEME TOGGLE
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const themeToggle = document.querySelector('.theme-toggle');
+    if (themeToggle) {
+      const icon = themeToggle.querySelector('i');
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light');
+        icon.classList.toggle('fa-moon');
+        icon.classList.toggle('fa-sun');
+      });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   USERNAME MODAL
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const usernameModal = document.getElementById('usernameModal');
+    const usernameForm  = document.getElementById('usernameForm');
+    const closeBtn      = document.querySelector('.close-btn');
+
+    if (usernameModal && usernameForm) {
+      closeBtn?.addEventListener('click', () => {
+        usernameModal.style.display = 'none';
+      });
+
+      window.addEventListener('click', e => {
+        if (e.target === usernameModal) usernameModal.style.display = 'none';
+      });
+
+      usernameForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const newName = document.getElementById('newUsername').value.trim();
+        if (newName) {
+          const data = getCurrentUser();
+          if (data) {
+            data.user.name = newName;
+            data.users[data.userIndex] = data.user;
+            localStorage.setItem('users', JSON.stringify(data.users));
+            localStorage.setItem('username', newName);
+
+            document.getElementById('userName').textContent = newName;
+            document.getElementById('settingsUsername').value = newName;
+            usernameModal.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   SAVE PROFILE
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
+      const newName  = document.getElementById('settingsUsername').value.trim();
+      const newPhone = document.getElementById('settingsPhone').value.trim();
+
+      if (!newName) {
+        alert('Username cannot be empty!');
+        return;
+      }
+
+      const data = getCurrentUser();
+      if (data) {
+        data.user.name  = newName;
+        data.user.phone = newPhone;
+        data.users[data.userIndex] = data.user;
+        localStorage.setItem('users', JSON.stringify(data.users));
+        localStorage.setItem('username', newName);
+
+        document.getElementById('userName').textContent = newName;
+        alert('Profile updated successfully!');
+      }
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   UPDATE PASSWORD
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.getElementById('updatePasswordBtn')?.addEventListener('click', () => {
+      const currentPass = document.getElementById('currentPassword').value;
+      const newPass     = document.getElementById('newPassword').value;
+
+      const data = getCurrentUser();
+      if (!data) return;
+
+      if (currentPass !== data.user.password) {
+        alert('Incorrect current password!');
+        return;
+      }
+
+      if (newPass.length < 8) {
+        alert('New password must be at least 8 characters!');
+        return;
+      }
+
+      data.user.password = newPass;
+      data.users[data.userIndex] = data.user;
+      localStorage.setItem('users', JSON.stringify(data.users));
+
+      alert('Password updated successfully!');
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   DEMO BUTTONS (logout / delete)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.querySelectorAll('.btn-danger-outline, .btn-danger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        alert('Action completed (demo mode) — no real changes made.');
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+Step 3: Update all other pages (wallet, mining, invest, settings)

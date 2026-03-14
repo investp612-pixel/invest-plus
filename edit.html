@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edit User • InvestPlus Admin</title>
+  <link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --accent: #a855f7;
+      --bg: #0a0e17;
+      --card: rgba(30, 41, 59, 0.85);
+      --text: #ffffff;
+      --muted: #d1d5db;
+      --danger: #f87171;
+      --success: #34d399;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem;
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(124,58,237,0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(168,85,247,0.06) 0%, transparent 50%);
+    }
+
+    .edit-container {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      padding: clamp(2rem, 6vw, 3.5rem);
+      border-radius: 20px;
+      border: 1px solid rgba(124,58,237,0.25);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 30px rgba(124,58,237,0.3);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .form-control {
+      background: rgba(15,23,42,0.7);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 0.35rem rgba(124,58,237,0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none;
+    }
+
+    .btn-secondary {
+      background: #4b5563;
+      border: none;
+    }
+
+    .alert {
+      border-radius: 12px;
+      border: none;
+    }
+
+    .activity-section {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(124,58,237,0.3);
+    }
+
+    .activity-section h3 {
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="edit-container">
+    <h1>Edit User</h1>
+
+    <div id="loading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <div id="errorMessage" class="alert alert-danger hidden"></div>
+
+    <form id="editUserForm" class="hidden">
+      <input type="hidden" id="editIndex">
+
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-control" id="editName" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="editEmail" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        <input type="tel" class="form-control" id="editPhone">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password (leave blank to keep current)</label>
+        <input type="text" class="form-control" id="editPassword" placeholder="New password (optional)">
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Balance (USD)</label>
+        <input type="number" step="0.01" min="0" class="form-control" id="editBalance" required>
+      </div>
+
+      <!-- NEW: Add Recent Activity -->
+      <div class="activity-section">
+        <h3>Add Recent Activity</h3>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <input type="text" id="activityDesc" class="form-control" placeholder="E.g., Bonus payout">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amount</label>
+          <input type="number" id="activityAmount" class="form-control" placeholder="E.g., 100">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Type</label>
+          <select id="activityType" class="form-control">
+            <option value="custom">Custom</option>
+            <option value="deposit">Deposit</option>
+            <option value="withdraw">Withdraw</option>
+            <option value="investment-return">Investment Return</option>
+          </select>
+        </div>
+        <button type="button" id="addActivityBtn" class="btn btn-primary w-100">Add Activity</button>
+      </div>
+
+      <div class="d-grid gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button type="button" class="btn btn-secondary" onclick="window.close()">Cancel / Close</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Get user index from URL (?index=...)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userIndex = parseInt(urlParams.get('index'));
+
+    if (isNaN(userIndex)) {
+      document.getElementById('loading').innerHTML = '';
+      document.getElementById('errorMessage').textContent = "No user selected. Go back and click Edit on a user.";
+      document.getElementById('errorMessage').classList.remove('hidden');
+    } else {
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      if (userIndex < 0 || userIndex >= users.length) {
+        document.getElementById('loading').innerHTML = '';
+        document.getElementById('errorMessage').textContent = "User not found.";
+        document.getElementById('errorMessage').classList.remove('hidden');
+      } else {
+        const user = users[userIndex];
+
+        document.getElementById('editIndex').value = userIndex;
+        document.getElementById('editName').value = user.name || '';
+        document.getElementById('editEmail').value = user.email || '';
+        document.getElementById('editPhone').value = user.phone || '';
+        document.getElementById('editPassword').value = '';
+        document.getElementById('editBalance').value = Number(user.balance || 0);
+
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('editUserForm').classList.remove('hidden');
+      }
+    }
+
+    // Save changes
+    document.getElementById('editUserForm').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const index = parseInt(document.getElementById('editIndex').value);
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      if (index < 0 || index >= users.length) {
+        alert("Error: User not found");
+        return;
+      }
+
+      const newPass = document.getElementById('editPassword').value.trim();
+
+      users[index] = {
+        ...users[index],
+        name: document.getElementById('editName').value.trim(),
+        email: document.getElementById('editEmail').value.trim(),
+        phone: document.getElementById('editPhone').value.trim(),
+        balance: Math.max(0, parseFloat(document.getElementById('editBalance').value) || 0)
+      };
+
+      if (newPass) {
+        users[index].password = newPass;
+      }
+
+      localStorage.setItem('users', JSON.stringify(users));
+      alert("User updated successfully!\n\nYou can now close this tab/window.");
+    });
+
+    // Add manual activity
+    document.getElementById('addActivityBtn').addEventListener('click', () => {
+      const index = parseInt(document.getElementById('editIndex').value);
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+      const user = users[index];
+
+      const desc = document.getElementById('activityDesc').value.trim();
+      const amt = parseFloat(document.getElementById('activityAmount').value);
+      const type = document.getElementById('activityType').value;
+
+      if (!desc || isNaN(amt)) return alert("Please enter valid description and amount");
+
+      user.transactions = user.transactions || [];
+      user.transactions.push({
+        type: type,
+        description: desc,
+        amount: amt,
+        timestamp: Date.now()
+      });
+
+      // If deposit, also update balance
+      if(type === 'deposit' || type === 'investment-return') {
+        user.balance = (parseFloat(user.balance || 0) + amt).toFixed(2);
+        document.getElementById('editBalance').value = user.balance;
+      }
+
+      users[index] = user;
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert("Activity added successfully!");
+
+      // Clear inputs
+      document.getElementById('activityDesc').value = '';
+      document.getElementById('activityAmount').value = '';
+      document.getElementById('activityType').value = 'custom';
+    });
+  </script>
+</body>
+</html>

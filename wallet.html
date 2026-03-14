@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+  <title>Wallet – InvestPlus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #a855f7;
+      --bg: #0f172a;
+      --bg-light: #f8fafc;
+      --text: #e2e8f0;
+      --text-dark: #1e293b;
+      --card: #1e293b;
+      --card-light: #ffffff;
+      --border: rgba(99,102,241,0.18);
+      --success: #22c55e;
+      --warning: #eab308;
+      --danger: #ef4444;
+      --info: #3b82f6;
+    }
+
+    body.light {
+      --bg: var(--bg-light);
+      --text: var(--text-dark);
+      --card: var(--card-light);
+      --border: rgba(99,102,241,0.12);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(15,23,42,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    body.light header { background: rgba(248,250,252,0.92); }
+
+    .logo {
+      font-size: clamp(1.5rem, 5vw, 1.9rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      transition: color 0.3s;
+    }
+
+    body.light .nav-links a { color: var(--text-dark); }
+
+    .nav-links a:hover { color: var(--primary); }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: rgba(30,41,59,0.5);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      backdrop-filter: blur(8px);
+    }
+
+    body.light .user-bar { background: rgba(226,232,240,0.5); }
+
+    .user-name { font-weight: 600; }
+
+    .balance {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    body.light .balance { color: var(--primary); background: none; -webkit-text-fill-color: initial; }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    main {
+      margin-top: 80px;
+      padding: 2rem 5%;
+    }
+
+    h2 { text-align: center; font-size: clamp(2rem, 6vw, 2.8rem); margin-bottom: 2rem; }
+
+    .wallet-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .overview-card {
+      background: var(--card);
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .overview-card h3 { font-size: 1.4rem; margin-bottom: 1rem; }
+
+    .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+
+    .crypto-list {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .crypto-card {
+      background: var(--card);
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .crypto-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .crypto-name { font-size: 1.3rem; font-weight: 600; }
+
+    .crypto-price { font-size: 1.1rem; color: var(--success); }
+
+    .crypto-change.positive { color: var(--success); }
+
+    .crypto-change.negative { color: var(--danger); }
+
+    .chart-container {
+      width: 100%;
+      max-width: 400px;
+      height: 200px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    #addCryptoModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-content {
+      background: var(--card);
+      padding: 2rem;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    .close-btn {
+      float: right;
+      cursor: pointer;
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">InvestPlus</div>
+    <nav class="nav-links">
+      <a href="home.html">Dashboard</a>
+      <a href="mining.html">Mining</a>
+      <a href="invest.html">Investments</a>
+      <a href="wallet.html" class="active">Wallet</a>
+      <a href="settings.html">Settings</a>
+      <a href="login.html">Logout</a>
+    </nav>
+    <div class="user-bar">
+      <span class="user-name" id="userName">Iyabo</span>
+      <span class="balance" id="balance">$0.00</span>
+      <button class="theme-toggle"><i class="fas fa-moon"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Your Crypto Wallet</h2>
+
+    <div class="wallet-overview">
+      <div class="overview-card">
+        <h3>Total Balance</h3>
+        <div class="stat-value" id="totalBalance">$0.00</div>
+      </div>
+      <div class="overview-card">
+        <h3>24h Change</h3>
+        <div class="stat-value" id="totalChange">0.00%</div>
+      </div>
+      <div class="overview-card">
+        <h3>Assets</h3>
+        <div class="stat-value" id="totalAssets">0</div>
+      </div>
+    </div>
+
+    <div class="text-center mb-4">
+      <button class="btn" id="addCryptoBtn">Add Crypto</button>
+    </div>
+
+    <div class="crypto-list" id="cryptoList">
+      <!-- Crypto cards will be added here -->
+    </div>
+  </main>
+
+  <!-- Add Crypto Modal -->
+  <div id="addCryptoModal">
+    <div class="modal-content">
+      <span class="close-btn">×</span>
+      <h3>Add Cryptocurrency</h3>
+      <form id="addCryptoForm">
+        <div class="mb-3">
+          <label class="form-label">Select Crypto</label>
+          <select class="form-control" id="cryptoSelect">
+            <!-- Options populated from API -->
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amount</label>
+          <input type="number" class="form-control" id="cryptoAmount" min="0" step="0.0001" required>
+        </div>
+        <button type="submit" class="btn w-100">Add to Wallet</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────────
+    //   SHARED AUTH + BALANCE HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+
+    function getCurrentUser() {
+      const email = localStorage.getItem('currentUserEmail');
+      if (!email) {
+        window.location.replace('login.html');
+        return null;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const user = users.find(u => u.email === email);
+      if (!user) {
+        localStorage.removeItem('currentUserEmail');
+        window.location.replace('login.html');
+        return null;
+      }
+
+      return {
+        user,
+        users,
+        userIndex: users.findIndex(u => u.email === email)
+      };
+    }
+
+    function getBalance() {
+      const data = getCurrentUser();
+      return data ? parseFloat(data.user.balance || '0.00') : 0;
+    }
+
+    function syncSuccessfulDeposits() {
+      const data = getCurrentUser();
+      if (!data) return;
+
+      let { user, users, userIndex } = data;
+      let balance = parseFloat(user.balance || '0.00');
+      let transactions = user.transactions || [];
+
+      const depositRequests = JSON.parse(localStorage.getItem('investplus_deposit_requests') || '[]');
+      const successful = depositRequests.filter(tx => tx.status === 'Success');
+
+      successful.forEach(tx => {
+        const amountNum = parseFloat(tx.amount);
+        const alreadyProcessed = transactions.some(t =>
+          t.type === 'deposit' &&
+          t.amount === amountNum &&
+          t.timestamp === tx.timestamp &&
+          t.description?.includes(tx.method)
+        );
+
+        if (!alreadyProcessed) {
+          transactions.push({
+            type: 'deposit',
+            description: `Deposit via ${tx.method}`,
+            amount: amountNum,
+            timestamp: tx.timestamp
+          });
+          balance += amountNum;
+        }
+      });
+
+      user.balance = balance.toFixed(2);
+      user.transactions = transactions;
+      users[userIndex] = user;
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   PAGE INITIALIZATION
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = getCurrentUser();
+      if (!data) return;
+
+      const { user } = data;
+
+      // Sync deposits so balance is up-to-date
+      syncSuccessfulDeposits();
+
+      // Update displayed values
+      document.getElementById('userName').textContent = user.name || 'Iyabo';
+      document.getElementById('balance').textContent = `$${getBalance().toFixed(2)}`;
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   THEME TOGGLE
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const toggle = document.querySelector('.theme-toggle');
+    const icon = toggle.querySelector('i');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      icon.classList.toggle('fa-moon');
+      icon.classList.toggle('fa-sun');
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //   WALLET FUNCTIONALITY (CoinGecko + charts + add modal)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const COINGECKO_API = 'https://api.coingecko.com/api/v3';
+
+    // Wallet data from localStorage (this is your portfolio – separate from main balance)
+    let wallet = JSON.parse(localStorage.getItem('wallet')) || [];
+
+    // Fetch top cryptos
+    async function fetchTopCryptos() {
+      try {
+        const response = await fetch(`${COINGECKO_API}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1`);
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Error fetching cryptos:', error);
+        return [];
+      }
+    }
+
+    // Populate add crypto select
+    async function populateCryptoSelect() {
+      const cryptos = await fetchTopCryptos();
+      const select = document.getElementById('cryptoSelect');
+      select.innerHTML = ''; // clear previous
+      cryptos.forEach(coin => {
+        const option = document.createElement('option');
+        option.value = coin.id;
+        option.textContent = `${coin.name} (${coin.symbol.toUpperCase()})`;
+        select.appendChild(option);
+      });
+    }
+
+    // Render wallet
+    async function renderWallet() {
+      const list = document.getElementById('cryptoList');
+      list.innerHTML = '';
+      let totalBalance = 0;
+      let totalChange = 0;
+      const cryptos = await fetchTopCryptos();
+
+      wallet.forEach(item => {
+        const coin = cryptos.find(c => c.id === item.id);
+        if (coin) {
+          const value = item.amount * coin.current_price;
+          totalBalance += value;
+          totalChange += (coin.price_change_percentage_24h * value) / 100;
+
+          const card = document.createElement('div');
+          card.className = 'crypto-card';
+          card.innerHTML = `
+            <div class="crypto-info">
+              <div class="crypto-name">${coin.name} (${coin.symbol.toUpperCase()})</div>
+              <div>Amount: ${item.amount.toFixed(4)}</div>
+              <div class="crypto-price">Price: $${coin.current_price.toFixed(2)}</div>
+              <div class="crypto-change ${coin.price_change_percentage_24h > 0 ? 'positive' : 'negative'}">
+                24h: ${coin.price_change_percentage_24h.toFixed(2)}%
+              </div>
+            </div>
+            <canvas class="chart-container" id="chart-${coin.id}"></canvas>
+          `;
+          list.appendChild(card);
+
+          fetchChart(coin.id, `chart-${coin.id}`);
+        }
+      });
+
+      document.getElementById('totalBalance').textContent = `$${totalBalance.toFixed(2)}`;
+      document.getElementById('totalChange').textContent = `${totalChange.toFixed(2)}%`;
+      document.getElementById('totalAssets').textContent = wallet.length;
+
+      // Note: We do NOT update the main user balance here — that's handled separately
+    }
+
+    async function fetchChart(coinId, canvasId) {
+      try {
+        const response = await fetch(`${COINGECKO_API}/coins/${coinId}/market_chart?vs_currency=usd&days=30`);
+        const data = await response.json();
+        const prices = data.prices;
+        const labels = prices.map(p => new Date(p[0]).toLocaleDateString());
+        const values = prices.map(p => p[1]);
+
+        new Chart(document.getElementById(canvasId), {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Price (USD)',
+              data: values,
+              borderColor: 'rgb(99, 102, 241)',
+              tension: 0.1
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: { beginAtZero: false }
+            }
+          }
+        });
+      } catch (error) {
+        console.error('Error fetching chart:', error);
+      }
+    }
+
+    // Modal handling
+    const addBtn = document.getElementById('addCryptoBtn');
+    const modal = document.getElementById('addCryptoModal');
+    const closeBtn = modal.querySelector('.close-btn');
+    const form = document.getElementById('addCryptoForm');
+
+    addBtn.addEventListener('click', () => modal.style.display = 'flex');
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('cryptoSelect').value;
+      const amount = parseFloat(document.getElementById('cryptoAmount').value);
+
+      if (amount > 0) {
+        const existing = wallet.find(item => item.id === id);
+        if (existing) {
+          existing.amount += amount;
+        } else {
+          wallet.push({ id, amount });
+        }
+        localStorage.setItem('wallet', JSON.stringify(wallet));
+        renderWallet();
+        modal.style.display = 'none';
+        form.reset();
+      } else {
+        alert('Amount must be positive!');
+      }
+    });
+
+    // Init wallet
+    populateCryptoSelect();
+    renderWallet();
+  </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+  <title>Register – InvestPlus</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --bg: #0f172a;
+      --bg-light: #f8fafc;
+      --text: #e2e8f0;
+      --text-dark: #1e293b;
+      --card: #1e293b;
+      --card-light: #ffffff;
+      --input-bg: #1e293b;
+      --input-bg-light: #f1f5f9;
+      --border: #334155;
+      --border-light: #cbd5e1;
+      --particle: rgba(99, 102, 241, 0.45);
+      --particle-light: rgba(99, 102, 241, 0.28);
+    }
+    body.light {
+      --bg: var(--bg-light);
+      --text: var(--text-dark);
+      --card: var(--card-light);
+      --input-bg: var(--input-bg-light);
+      --border: var(--border-light);
+      --particle: var(--particle-light);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow: scroll;
+      transition: background 0.4s, color 0.4s;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 25%, rgba(99,102,241,0.08) 0%, transparent 60%),
+                  radial-gradient(circle at 85% 75%, rgba(168,85,247,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: -2;
+    }
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .particle {
+      position: absolute;
+      font-size: 10rem;
+      background: none !important;
+      box-shadow: none;
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+      animation: rise linear infinite;
+      will-change: transform, opacity;
+    }
+    body.light .particle { box-shadow: 0 0 8px var(--particle); }
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0.3); opacity: 0; }
+      15%  { opacity: 0.8; }
+      85%  { opacity: 0.8; }
+      100% { transform: translateY(-30vh) scale(0.7); opacity: 0; }
+    }
+    .p1  { width: 3px;  height: 3px;  left: 8%;   animation-duration: 38s;  animation-delay: -4s; }
+    .p2  { width: 5px;  height: 5px;  left: 12%;  animation-duration: 45s;  animation-delay: -14s; }
+    .p3  { width: 2px;  height: 2px;  left: 38%;  animation-duration: 41s;  animation-delay: -9s; }
+    .p4  { width: 4px;  height: 4px;  left: 52%;  animation-duration: 48s;  animation-delay: -20s; }
+    .p5  { width: 6px;  height: 6px;  left: 68%;  animation-duration: 52s;  animation-delay: -25s; }
+    .p6  { width: 3px;  height: 3px;  left: 82%;  animation-duration: 39s;  animation-delay: -2s; }
+    .p7  { width: 4px;height: 4.5px;left: 12%;  animation-duration: 50s;  animation-delay: -18s; }
+    .p8  { width: 5px;  height: 5px;  left: 62%;  animation-duration: 56s;  animation-delay: -30s; }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      border: 1px solid rgba(99,102,241,0.15);
+      position: relative;
+      z-index: 1;
+    }
+    body.light .container { border-color: rgba(99,102,241,0.1); }
+    .header { text-align: center; margin-bottom: 2rem; }
+    .logo { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem; }
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .subtitle { opacity: 0.8; font-size: 1rem; }
+    .form-group { margin-bottom: 1.6rem; position: relative; }
+    label {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      color: #94a3b8;
+      font-size: 1rem;
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+    input:focus + label,
+    input:not(:placeholder-shown) + label {
+      top: -0.6rem;
+      left: 0.8rem;
+      font-size: 0.8rem;
+      background: var(--card);
+      padding: 0 0.4rem;
+      color: var(--primary);
+    }
+    body.light input:focus + label,
+    body.light input:not(:placeholder-shown) + label { background: var(--card-light); }
+    input {
+      width: 100%;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+    .password-wrapper { position: relative; }
+    .toggle-password {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 8px 25px rgba(99,102,241,0.3);
+    }
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(99,102,241,0.4);
+    }
+    .switch {
+      text-align: center;
+      margin-top: 1.8rem;
+      font-size: 0.95rem;
+    }
+    .switch a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .switch a:hover { text-decoration: underline; }
+    .theme-toggle {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text);
+      z-index: 2;
+    }
+    @media (max-width: 480px) {
+      .container { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles">
+    <div class="particle p1">₿</div>
+    <div class="particle p2">$</div>
+    <div class="particle p3">₿</div>
+    <div class="particle p4">$</div>
+    <div class="particle p5">₿</div>
+    <div class="particle p6">$</div>
+    <div class="particle p7">₿</div>
+    <div class="particle p8">$</div>
+    <!-- add more if you like -->
+  </div>
+
+  <button class="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo">InvestPlus</div>
+      <h1>Create Account</h1>
+      <p class="subtitle">Join thousands mining & investing with confidence</p>
+    </div>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <input type="text" id="fullname" placeholder=" " required autocomplete="name"/>
+        <label for="fullname">Full Name</label>
+      </div>
+
+      <div class="form-group">
+        <input type="email" id="email" placeholder=" " required autocomplete="email"/>
+        <label for="email">Email Address</label>
+      </div>
+
+      <div class="form-group">
+        <input type="tel" id="phone" placeholder=" " autocomplete="tel"/>
+        <label for="phone">Phone Number (optional)</label>
+      </div>
+
+      <div class="form-group password-wrapper">
+        <input type="password" id="password" placeholder=" " required minlength="8"/>
+        <label for="password">Password</label>
+        <button type="button" class="toggle-password" tabindex="-1"><i class="fas fa-eye"></i></button>
+      </div>
+
+      <div class="form-group password-wrapper">
+        <input type="password" id="confirm" placeholder=" " required/>
+        <label for="confirm">Confirm Password</label>
+      </div>
+
+      <button type="submit" class="btn">Create Account</button>
+    </form>
+
+    <div class="switch">
+      Already have an account? <a href="login.html">Login here</a>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle + persistence
+    const toggle = document.querySelector('.theme-toggle');
+    const icon = toggle.querySelector('i');
+    const body = document.body;
+
+    if (localStorage.getItem('theme') === 'light') {
+      body.classList.add('light');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+
+    toggle.addEventListener('click', () => {
+      body.classList.toggle('light');
+      if (body.classList.contains('light')) {
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      } else {
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      }
+    });
+
+    // Password visibility toggles
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = btn.previousElementSibling;
+        const type = input.type === 'password' ? 'text' : 'password';
+        input.type = type;
+        btn.querySelector('i').classList.toggle('fa-eye');
+        btn.querySelector('i').classList.toggle('fa-eye-slash');
+      });
+    });
+
+    // REAL registration - saves to localStorage
+    document.getElementById('registerForm').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const fullname = document.getElementById('fullname').value.trim();
+      const email    = document.getElementById('email').value.trim().toLowerCase();
+      const phone    = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm  = document.getElementById('confirm').value;
+
+      if (password !== confirm) {
+        alert('Passwords do not match!');
+        return;
+      }
+
+      if (password.length < 8) {
+        alert('Password must be at least 8 characters long!');
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      // Prevent duplicate email
+      if (users.some(u => u.email.toLowerCase() === email)) {
+        alert('This email is already registered. Please log in or use another email.');
+        return;
+      }
+
+      // Save new user
+      const newUser = {
+        name: fullname,
+        email: email,
+        phone: phone || '',
+        password: password,           // In real app: hash this!
+        balance: '0.00',
+        registeredAt: new Date().toISOString()
+      };
+
+      users.push(newUser);
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert('Registration successful! Redirecting to login...');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

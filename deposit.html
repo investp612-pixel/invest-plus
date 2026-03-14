@@ -1,0 +1,276 @@
+<!-- Updated deposit.html – loads wallets from admin storage -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestPlus - Deposit Funds</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Poppins',sans-serif; background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); color:#e2e8f0; min-height:100vh; padding:20px; }
+        .container { max-width:900px; margin:0 auto; }
+        header { text-align:center; margin:40px 0 50px; }
+        h1 { font-size:2.8rem; color:#60a5fa; margin-bottom:12px; }
+        .subtitle { color:#94a3b8; font-size:1.1rem; }
+        .card { background:#1e293b; border-radius:16px; padding:32px; box-shadow:0 10px 30px rgba(0,0,0,0.4); margin-bottom:30px; }
+        .select-crypto-btn { background:#3b82f6; color:white; border:none; padding:14px 28px; font-size:1.1rem; border-radius:10px; cursor:pointer; transition:all 0.3s; display:block; margin:0 auto 30px; }
+        .select-crypto-btn:hover { background:#2563eb; transform:translateY(-2px); }
+        .crypto-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin:20px 0; }
+        .crypto-item { background:#334155; border-radius:12px; padding:16px; text-align:center; cursor:pointer; transition:all 0.25s; border:2px solid transparent; }
+        .crypto-item:hover { transform:translateY(-5px); border-color:#60a5fa; background:#475569; }
+        .crypto-item.selected { border-color:#3b82f6; background:#1e40af; }
+        .crypto-name { font-weight:600; margin:8px 0 4px; color:#93c5fd; }
+        .form-group { margin:24px 0; }
+        label { display:block; margin-bottom:8px; font-weight:500; color:#cbd5e1; }
+        input { width:100%; padding:14px 16px; border:1px solid #475569; border-radius:10px; background:#0f172a; color:white; font-size:1rem; }
+        input:focus { outline:none; border-color:#60a5fa; box-shadow:0 0 0 3px rgba(96,165,250,0.2); }
+        .wallet-box { background:#0f172a; border:1px solid #334155; border-radius:10px; padding:20px; margin:24px 0; word-break:break-all; font-family:monospace; color:#93c5fd; }
+        .conversion-info { font-size:0.95rem; color:#94a3b8; margin-top:8px; background:#0f172a; padding:12px; border-radius:8px; border:1px solid #334155; }
+        .btn { padding:14px 32px; font-size:1.1rem; border:none; border-radius:10px; cursor:pointer; transition:all 0.3s; }
+        .btn-primary { background:#3b82f6; color:white; }
+        .btn-primary:hover { background:#2563eb; }
+        .btn-success { background:#10b981; color:white; }
+        .btn-danger { background:#ef4444; color:white; }
+        #payment-instructions { display:none; background:#1e293b; border-left:4px solid #f59e0b; padding:20px; margin:24px 0; border-radius:8px; }
+        #confirmation-buttons { display:none; margin-top:30px; text-align:center; }
+        .btn-group { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+        @media (max-width:600px) { .container { padding:0 10px; } h1 { font-size:2.2rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>InvestPlus</h1>
+            <p class="subtitle">Securely Deposit Funds to Your Account</p>
+        </header>
+
+        <div class="card">
+            <button class="select-crypto-btn" id="select-crypto-btn">Select Cryptocurrency</button>
+
+            <div id="crypto-selection" style="display:none;">
+                <h3 style="text-align:center; margin-bottom:20px; color:#93c5fd;">Choose Payment Method</h3>
+                <div class="crypto-grid" id="crypto-grid"></div>
+            </div>
+
+            <form id="deposit-form" style="display:none;">
+                <div class="form-group">
+                    <label for="username">Your Username</label>
+                    <input type="text" id="username" readonly>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Deposit Amount (USD)</label>
+                    <input type="number" id="amount" placeholder="Enter amount in USD" min="10" step="0.01" required>
+                    <div class="conversion-info" id="conversion-display">Select a cryptocurrency to see equivalent amount</div>
+                </div>
+
+                <div class="wallet-box" id="wallet-display">Selected wallet address will appear here...</div>
+
+                <button type="button" class="btn btn-primary" id="pay-now-btn">Proceed to Pay</button>
+            </form>
+
+            <div id="payment-instructions">
+                <strong>Important:</strong> Please send the **exact equivalent amount** in the selected cryptocurrency to the wallet address shown above.<br><br>
+                Network fees are not included — send slightly more if needed to cover fees.
+            </div>
+
+            <div id="confirmation-buttons">
+                <div class="btn-group">
+                    <button class="btn btn-success" id="i-have-paid-btn">I Have Paid</button>
+                    <button class="btn btn-danger" id="cancel-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<script>
+
+    // ── Load wallets from admin storage ─────────────────────────────────────
+    const STORAGE_KEY = "investplus_wallets";
+
+    // Default fallback wallets (used only if admin hasn't set any)
+    const defaultCryptos = [
+        { name: "Ethereum", symbol: "ETH", address: "0x79197C82aA3BF410CdBd72114C22daE137455524" },
+        { name: "Dogecoin", symbol: "DOGE", address: "DRcA9UwcTyxnbym8SfhLCsN5AfLEWPoMDS" },
+        { name: "Bitcoin", symbol: "BTC", address: "bc1q4e6w2l9tgksndlnqwzngc6nsshlrw7f39xtkjw" },
+        { name: "TRON", symbol: "TRX", address: "TFuXtDdpoqh5wTWNfu6mZLsyq4TKfoj1Xx" },
+        { name: "Solana", symbol: "SOL", address: "GNQP84MTLGAdvNQdfrCv19HvPQ8m7ar26RDezt62GSXu" },
+        { name: "BNB Smart Chain", symbol: "BNB", address: "0x79197C82aA3BF410CdBd72114C22daE137455524" },
+        { name: "Polkadot", symbol: "DOT", address: "1zv9cM2KUoMYdD6WYKXSg6d2W7fKRrmChGtY73c77frk4s3" },
+        { name: "Litecoin", symbol: "LTC", address: "ltc1qf4sknstr6ccyqy2gayjvk3c0c4ms7epg3t906s" },
+        { name: "Cardano", symbol: "ADA", address: "addr1q9gq225v5ak4g8k05a94633uzxzunsk3a29de75ehrgkt5df072q8emllwpju9hnva6zesdgn2tdh43q4c8mt5pu4h0serajw7" },
+        { name: "TON", symbol: "TON", address: "UQBf31KlD1IKAeXYbtHHcDBHpFzRZpRcLIlEQKzZ284cMDEb" }
+    ];
+
+    let cryptos = defaultCryptos; // will be overwritten if admin data exists
+
+    // Load saved wallets when page loads
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedWallets = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+const email = localStorage.getItem("currentUserEmail");
+const users = JSON.parse(localStorage.getItem("users") || "[]");
+const user = users.find(u => u.email === email);
+
+if(user){
+   document.getElementById("username").value = user.name || email;
+}
+
+        // Merge admin-saved addresses with defaults
+        cryptos = defaultCryptos.map(def => ({
+            name: def.name,
+            symbol: def.symbol,
+            address: savedWallets[def.symbol] || def.address
+        }));
+
+        // Populate crypto grid with loaded values
+        const cryptoGrid = document.getElementById('crypto-grid');
+        cryptoGrid.innerHTML = ''; // clear any previous content
+
+        cryptos.forEach(crypto => {
+            const item = document.createElement('div');
+            item.className = 'crypto-item';
+            item.innerHTML = `
+                <div style="font-size:1.4rem; margin-bottom:8px;">${crypto.symbol}</div>
+                <div class="crypto-name">${crypto.name}</div>
+            `;
+            item.onclick = () => selectCrypto(crypto, item);
+            cryptoGrid.appendChild(item);
+        });
+    });
+
+    // ── Approximate prices in USD (update these periodically) ─────────────────
+    const cryptoPrices = {
+        "Ethereum": 3200,
+        "Dogecoin": 0.38,
+        "Bitcoin": 98000,
+        "TRON": 0.28,
+        "Solana": 220,
+        "BNB Smart Chain": 680,
+        "Polkadot": 9.5,
+        "Litecoin": 130,
+        "Cardano": 1.05,
+        "TON": 7.2
+    };
+
+    const cryptoGrid = document.getElementById('crypto-grid');
+    const selectBtn = document.getElementById('select-crypto-btn');
+    const cryptoSection = document.getElementById('crypto-selection');
+    const depositForm = document.getElementById('deposit-form');
+    const walletDisplay = document.getElementById('wallet-display');
+    const amountInput = document.getElementById('amount');
+    const conversionDisplay = document.getElementById('conversion-display');
+    const payNowBtn = document.getElementById('pay-now-btn');
+    const paymentInstructions = document.getElementById('payment-instructions');
+    const confirmButtons = document.getElementById('confirmation-buttons');
+
+    let selectedCrypto = null;
+
+    function selectCrypto(crypto, element) {
+        document.querySelectorAll('.crypto-item').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+        selectedCrypto = crypto;
+
+        walletDisplay.innerHTML = `
+            <strong>${crypto.name} (${crypto.symbol}) Wallet:</strong><br>
+            ${crypto.address}
+        `;
+
+        cryptoSection.style.display = 'block';
+        depositForm.style.display = 'block';
+        selectBtn.style.display = 'none';
+
+        updateConversion();
+    }
+
+    function updateConversion() {
+        if (!selectedCrypto || !amountInput.value || isNaN(amountInput.value)) {
+            conversionDisplay.innerHTML = selectedCrypto 
+                ? `Enter amount in USD to see equivalent in ${selectedCrypto.symbol}`
+                : "Select a cryptocurrency to see equivalent amount";
+            return;
+        }
+
+        const usdAmount = parseFloat(amountInput.value);
+        const price = cryptoPrices[selectedCrypto.name] || 1;
+        const cryptoAmount = usdAmount / price;
+
+        conversionDisplay.innerHTML = `
+            ≈ <strong>${cryptoAmount.toFixed(6)}</strong> ${selectedCrypto.symbol} 
+            <small>(at ~$${price.toLocaleString()} / ${selectedCrypto.symbol})</small>
+        `;
+    }
+
+    amountInput.addEventListener('input', updateConversion);
+
+    selectBtn.onclick = () => {
+        cryptoSection.style.display = 'block';
+        selectBtn.style.display = 'none';
+    };
+
+    payNowBtn.onclick = () => {
+        const username = document.getElementById('username').value.trim();
+        const amount = amountInput.value;
+
+        if (!username || !amount || !selectedCrypto) {
+            alert('Please fill in all fields and select a cryptocurrency.');
+            return;
+        }
+
+        paymentInstructions.style.display = 'block';
+        payNowBtn.style.display = 'none';
+        confirmButtons.style.display = 'block';
+    };
+
+    document.getElementById('cancel-btn').onclick = () => {
+        if (confirm('Cancel this deposit?')) location.reload();
+    };
+document.getElementById('i-have-paid-btn').onclick = () => {
+
+    const username = document.getElementById('username').value.trim();
+    const amount = amountInput.value;
+    const method = selectedCrypto.name;
+
+    if (!username || !amount) {
+        alert("Please complete all fields");
+        return;
+    }
+
+    // get logged in user
+    const email = localStorage.getItem("currentUserEmail");
+
+    if(!email){
+        alert("User session expired. Please login again.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // load existing deposit requests
+    const requests = JSON.parse(
+        localStorage.getItem("investplus_deposit_requests") || "[]"
+    );
+
+    const newRequest = {
+        username: username,
+        email: email,
+        amount: parseFloat(amount),
+        method: method,
+        status: "Pending",
+        timestamp: new Date().toISOString()
+    };
+
+    requests.push(newRequest);
+
+    localStorage.setItem(
+        "investplus_deposit_requests",
+        JSON.stringify(requests)
+    );
+
+    alert("Deposit request submitted successfully. Waiting for admin approval.");
+
+    window.location.href = "home.html";
+};
+</script>
+</body>
+</html>

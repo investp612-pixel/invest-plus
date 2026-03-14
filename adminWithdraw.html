@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Withdrawals</title>
+<link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+
+<style>
+
+body{
+background:#0a0e17;
+color:white;
+font-family:Segoe UI;
+padding:40px;
+}
+
+table{
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Withdrawal Requests</h2>
+
+<table class="table table-dark">
+
+<thead>
+<tr>
+<th>User</th>
+<th>Email</th>
+<th>Crypto</th>
+<th>Wallet</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="withdrawTable"></tbody>
+
+</table>
+
+<script>
+
+function loadWithdrawals(){
+
+let requests = JSON.parse(localStorage.getItem("withdrawRequests")) || [];
+
+let tbody = document.getElementById("withdrawTable");
+tbody.innerHTML="";
+
+requests.forEach((req,index)=>{
+
+let tr=document.createElement("tr");
+
+tr.innerHTML=`
+
+<td>${req.userName}</td>
+<td>${req.userEmail}</td>
+<td>${req.crypto}</td>
+<td>${req.wallet}</td>
+<td>$${req.amount}</td>
+<td>${req.status}</td>
+
+<td>
+
+<button class="btn btn-success btn-sm" onclick="approve(${index})">Approve</button>
+
+<button class="btn btn-danger btn-sm" onclick="reject(${index})">Reject</button>
+
+</td>
+
+`;
+
+tbody.appendChild(tr);
+
+});
+
+}
+
+function approve(i){
+
+let requests = JSON.parse(localStorage.getItem("withdrawRequests"));
+let users = JSON.parse(localStorage.getItem("users"));
+
+let req = requests[i];
+
+let userIndex = users.findIndex(u=>u.email===req.userEmail);
+
+if(userIndex !== -1){
+
+users[userIndex].balance -= req.amount;
+
+localStorage.setItem("users",JSON.stringify(users));
+
+}
+
+req.status="approved";
+
+localStorage.setItem("withdrawRequests",JSON.stringify(requests));
+
+loadWithdrawals();
+
+}
+
+function reject(i){
+
+let requests = JSON.parse(localStorage.getItem("withdrawRequests"));
+
+requests[i].status="rejected";
+
+localStorage.setItem("withdrawRequests",JSON.stringify(requests));
+
+loadWithdrawals();
+
+}
+
+loadWithdrawals();
+
+</script>
+
+</body>
+</html>

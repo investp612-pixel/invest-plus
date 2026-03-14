@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/bootstrap-5.0.2-dist/css/bootstrap.css">
+  <title>InvestPlus – Smart Investing & Cloud Mining</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #a855f7;
+      --bg: #0f172a;
+      --bg-light: #f8fafc;
+      --text: #e2e8f0;
+      --text-dark: #1e293b;
+      --card: #1e293b;
+      --card-light: #ffffff;
+      --border: rgba(99,102,241,0.18);
+    }
+    body.light {
+      --bg: var(--bg-light);
+      --text: var(--text-dark);
+      --card: var(--card-light);
+      --border: rgba(99,102,241,0.12);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.4s, color 0.4s;
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(15,23,42,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    body.light header { background: rgba(248,250,252,0.92); }
+    .logo {
+      font-size: clamp(1.5rem, 5vw, 1.9rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      transition: color 0.3s;
+    }
+    body.light .nav-links a { color: var(--text-dark); }
+    .nav-links a:hover { color: var(--primary); }
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: inherit;
+    }
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 5% 4rem;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+    body.light .hero { background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%); }
+    .hero-content { max-width: 920px; }
+    h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); margin-bottom: 1.4rem; }
+    .hero p { font-size: clamp(1.1rem, 3vw, 1.35rem); margin-bottom: 2.5rem; opacity: 0.92; }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: clamp(0.9rem, 2.5vw, 1rem) clamp(1.8rem, 4vw, 2.2rem);
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(99,102,241,0.28);
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 35px rgba(99,102,241,0.38);
+      background: var(--primary-dark);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary); color: white; }
+    section { padding: clamp(5rem, 10vw, 7rem) 5%; }
+    h2 { text-align: center; font-size: clamp(2.2rem, 5vw, 3rem); margin-bottom: 3.5rem; }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--card);
+      padding: 2.2rem;
+      border-radius: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: all 0.35s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+      border-color: var(--primary);
+    }
+    .feature-card i {
+      font-size: 3.2rem;
+      color: var(--primary);
+      margin-bottom: 1.4rem;
+    }
+    /* Mining Plans */
+    #plans { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    body.light #plans { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); }
+    .plans-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    @media (min-width: 640px)  { .plans-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .plans-grid { grid-template-columns: repeat(4, 1fr); } }
+    .plan-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 2.4rem 1.6rem;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: all 0.4s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+    }
+    .plan-card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 22px 55px rgba(99,102,241,0.22);
+      border-color: var(--primary);
+    }
+    .plan-card h3 {
+      font-size: clamp(1.8rem, 4vw, 2.1rem);
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .plan-card .price {
+      font-size: clamp(2.2rem, 6vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: 1.6rem;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-text-fill-color: transparent;
+    }
+    body.light .plan-card .price { color: var(--primary); background: none; -webkit-text-fill-color: initial; }
+    .plan-card ul {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 2rem;
+    }
+    .plan-card ul li {
+      margin: 0.7rem 0;
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+    }
+    .purchase-btn { width: 100%; font-size: clamp(1.05rem, 2.8vw, 1.15rem); padding: 1rem; }
+    /* Stats */
+    .stats-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(2rem, 5vw, 4rem);
+      text-align: center;
+      padding: 6rem 5%;
+      background: #1e293b;
+    }
+    body.light .stats-container { background: #f8fafc; }
+    .stat-item .stat-number {
+      font-size: clamp(2.8rem, 8vw, 4rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: var(--card);
+      padding: clamp(2rem, 5vw, 2.8rem);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 480px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .close-btn {
+      position: absolute;
+      top: 0.8rem;
+      right: 1.2rem;
+      font-size: 2.4rem;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.7;
+    }
+    .close-btn:hover { opacity: 1; color: var(--primary); }
+    footer {
+      background: #020617;
+      padding: 4rem 5% 2rem;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    body.light footer { background: #e2e8f0; color: var(--text-dark); }
+    @media (max-width: 480px) {
+      .nav-links { gap: 1.2rem; font-size: 0.95rem; }
+      section { padding-left: 6%; padding-right: 6%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">InvestPlus</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#plans" > Plans</a>
+      <a href="#start">Get Started</a>
+    </div>
+    <button class="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Invest Smart. Mine Strong. Grow Fast.</h1>
+      <p>Secure cloud mining plans, real-time analytics, and institutional-grade tools — trusted by thousands worldwide.</p>
+      <div style="margin-top: 2rem;">
+        <a href="#plans" class="btn">Explore Plans</a>
+        <a href="#start" class="btn btn-outline" style="margin-left:1.2rem;">Start Free</a>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Why Investors & Miners Choose Us</h2>
+    <div class="features">
+      <div class="feature-card">
+        <i class="fas fa-shield-halved"></i>
+        <h3>Enterprise Security</h3>
+        <p>Bank-level encryption, 2FA, cold wallets & regular audits — your funds stay safe.</p>
+      </div>
+      <div class="feature-card">
+        <i class="fas fa-robot"></i>
+        <h3>AI-Powered Insights</h3>
+        <p>Smart analytics, trend detection & optimal mining strategies in real time.</p>
+      </div>
+      <div class="feature-card">
+        <i class="fas fa-headset"></i>
+        <h3>24/7 Support</h3>
+        <p>Dedicated team + community — always available when you need help.</p>
+      </div>
+      <div class="feature-card">
+        <i class="fas fa-bolt"></i>
+        <h3>High-Yield Mining</h3>
+        <p>Cloud mining pools with competitive ROI — BTC, ETH & more, no hardware needed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <h2>Choose Your Mining Plan</h2>
+    <div class="plans-grid">
+      <div class="plan-card" id="plan-sonic">
+        <h3>SONIC</h3>
+        <div class="price">$50</div>
+        <ul>
+          <li><strong>ROI:</strong> 5%</li>
+          <li><strong>Min Deposit:</strong> $50</li>
+          <li><strong>Max Deposit:</strong> $499</li>
+          <li><strong>Duration:</strong> 15 hours</li>
+          <li><strong>Miner:</strong> Yes</li>
+        </ul>
+        <button class="btn purchase-btn" data-plan="SONIC" >Purchase Now</button>
+      </div>
+
+      <div class="plan-card" id="plan-ultra">
+        <h3>ULTRA</h3>
+        <div class="price">$500</div>
+        <ul>
+          <li><strong>ROI:</strong> 10%</li>
+          <li><strong>Min Deposit:</strong> $1,000</li>
+          <li><strong>Max Deposit:</strong> $4,999</li>
+          <li><strong>Duration:</strong> 24 hours</li>
+          <li><strong>Miner:</strong> Yes</li>
+        </ul>
+        <button class="btn purchase-btn" data-plan="ULTRA"  >Purchase Now</button>
+      </div>
+
+      <div class="plan-card" id="plan-deluxe-promo">
+        <h3>DELUXE PROMO</h3>
+        <div class="price">$5,000</div>
+        <ul>
+          <li><strong>ROI:</strong> 9%</li>
+          <li><strong>Min Deposit:</strong> $5,000</li>
+          <li><strong>Max Deposit:</strong> $14,999</li>
+          <li><strong>Duration:</strong> 5 hours</li>
+          <li><strong>Miner:</strong> Yes</li>
+        </ul>
+        <button class="btn purchase-btn" data-plan="DELUXE PROMO"  >Purchase Now</button>
+      </div>
+
+      <div class="plan-card" id="plan-supreme-deluxe" >
+        <h3>SUPEREME DELUXE</h3>
+        <div class="price">$15,000</div>
+        <ul>
+          <li><strong>ROI:</strong> 25%</li>
+          <li><strong>Min Deposit:</strong> $15,000</li>
+          <li><strong>Max Deposit:</strong> No Limit</li>
+          <li><strong>Duration:</strong> 72 hours</li>
+          <li><strong>Miner:</strong> Yes</li>
+        </ul>
+        <button class="btn purchase-btn" data-plan="SUPEREME DELUXE" >Purchase Now</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-container">
+    <div class="stat-item">
+      <div class="stat-number">98%</div>
+      <p>Satisfaction Rate</p>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">$420M+</div>
+      <p>Managed Assets</p>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">180+</div>
+      <p>Countries</p>
+    </div>
+  </section>
+
+  <section id="start" style="text-align:center;">
+    <h2>Ready to Start Mining & Investing?</h2>
+    <p style="font-size: clamp(1.1rem, 3vw, 1.3rem); max-width: 720px; margin: 0 auto 2.5rem;">
+      Create your account in minutes. Secure deposits, instant activation, fast withdrawals.
+    </p>
+    <a href="/register.html" class="btn" style="font-size:1.3rem; padding:1.2rem 3.5rem;">Create Free Account</a>
+  </section>
+
+  <!-- Modal -->
+  <div id="purchaseModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">×</span>
+      <h2 id="modalPlanName">Purchase Plan</h2>
+      <p style="font-size:1.25rem; margin:2rem 0;">Please LOGIN or REGISTER to continue with your mining plan purchase.</p>
+      <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;">
+        <a href="/login.html" class="btn">Login</a>
+        <a href="/register.html" class="btn btn-outline">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 InvestPlus. All rights reserved.</p>
+    <p style="margin-top:1rem; opacity:0.7;">Cryptocurrency & mining involve risk. Past performance is not a guarantee of future results.</p>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const toggle = document.querySelector('.theme-toggle');
+    const icon = toggle.querySelector('i');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      icon.classList.toggle('fa-moon');
+      icon.classList.toggle('fa-sun');
+    });
+
+    // Modal
+    const modal = document.getElementById('purchaseModal');
+    const closeBtn = document.querySelector('.close-btn');
+    const modalTitle = document.getElementById('modalPlanName');
+    document.querySelectorAll('.purchase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalTitle.textContent = `Purchase ${btn.dataset.plan}`;
+        modal.style.display = 'flex';
+      });
+    });
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+    // Smooth scroll to sections (including plan IDs)
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
